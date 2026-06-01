@@ -96,7 +96,7 @@ type ExtensionOptions = {
   exporter?: (spans: Span[]) => Promise<void> | void;
 };
 
-const PACKAGE_VERSION = "0.1.0";
+const PACKAGE_VERSION = "0.1.1";
 const DEFAULT_ENDPOINT = "https://langfuse.ai.roxasroot.net/otel/v1/traces";
 const STATUS_OK = 1;
 const STATUS_ERROR = 2;
@@ -291,6 +291,23 @@ function normalizeModelName(model: string | undefined): string | undefined {
   return model;
 }
 
+function projectMetadata(cwd: string): {
+  projectPath: string;
+  projectName?: string;
+  projectFolder?: string;
+} {
+  const normalized = cwd.replace(/[\\/]+$/, "");
+  const projectName = normalized
+    .split(/[\\/]+/)
+    .filter(Boolean)
+    .at(-1);
+  return {
+    projectPath: cwd,
+    projectName,
+    projectFolder: projectName,
+  };
+}
+
 function sessionInfo(ctx: PiContext, hostName: string): SessionInfo {
   const sourcePath = ctx.sessionManager?.getSessionFile?.();
   const id =
@@ -315,6 +332,7 @@ function commonAttributes(
   model?: string,
   provider?: string,
 ): Record<string, AttributeValue | undefined> {
+  const project = projectMetadata(info.cwd);
   return {
     "service.name": "agent.pi",
     "deployment.environment": environment,
@@ -327,6 +345,9 @@ function commonAttributes(
     "agent.record_id": recordId,
     "source.path": info.sourcePath,
     cwd: info.cwd,
+    "project.path": project.projectPath,
+    "project.name": project.projectName,
+    "project.folder": project.projectFolder,
     "telemetry.source": "pi-langfuse-extension",
     "langfuse.observation.metadata.agent": "pi",
     "langfuse.observation.metadata.host": info.host,
@@ -335,6 +356,9 @@ function commonAttributes(
     "langfuse.observation.metadata.record_id": recordId,
     "langfuse.observation.metadata.source_path": info.sourcePath,
     "langfuse.observation.metadata.cwd": info.cwd,
+    "langfuse.observation.metadata.project_path": project.projectPath,
+    "langfuse.observation.metadata.project_name": project.projectName,
+    "langfuse.observation.metadata.project_folder": project.projectFolder,
     "langfuse.observation.metadata.model": model,
     "langfuse.observation.metadata.provider": provider,
     "langfuse.observation.metadata.telemetry_source": "pi-langfuse-extension",
@@ -350,6 +374,7 @@ function rootSpan(input: {
   info: SessionInfo;
   environment: string;
 }): Span {
+  const project = projectMetadata(input.info.cwd);
   return makeSpan({
     traceId: input.traceId,
     spanId: input.rootSpanId,
@@ -365,6 +390,9 @@ function rootSpan(input: {
       "langfuse.trace.metadata.machine": input.info.host,
       "langfuse.trace.metadata.source_path": input.info.sourcePath,
       "langfuse.trace.metadata.cwd": input.info.cwd,
+      "langfuse.trace.metadata.project_path": project.projectPath,
+      "langfuse.trace.metadata.project_name": project.projectName,
+      "langfuse.trace.metadata.project_folder": project.projectFolder,
       "langfuse.trace.metadata.telemetry_source": "pi-langfuse-extension",
       "langfuse.observation.type": "span",
     },

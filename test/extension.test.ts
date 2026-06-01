@@ -56,7 +56,7 @@ test("payload includes Langfuse and GenAI attributes", () => {
   const span = payload.resourceSpans[0]?.scopeSpans[0]?.spans[0];
   assert.equal(span?.name, "pi agent turn");
   assert.equal(span?.attributes[0]?.key, "langfuse.observation.type");
-  assert.equal(payload.resourceSpans[0]?.scopeSpans[0]?.scope.version, "0.1.0");
+  assert.equal(payload.resourceSpans[0]?.scopeSpans[0]?.scope.version, "0.1.1");
   assert.equal(
     payload.resourceSpans[0]?.resource.attributes.find(
       (item) => item.key === "telemetry.source",
@@ -169,4 +169,25 @@ test("extension emits session root, replay spans, usage, cost, and host metadata
   assert.equal(attrValue(tool, "langfuse.observation.output"), "/tmp/work");
   assert.equal(attrValue(tool, "host.name"), "ramiro-macbook");
   assert.equal(attrValue(tool, "langfuse.session.id"), "pi-test-session");
+  assert.equal(
+    attrValue(root, "langfuse.trace.metadata.project_path"),
+    "/tmp/work",
+  );
+  assert.equal(attrValue(root, "langfuse.trace.metadata.project_name"), "work");
+  assert.equal(
+    attrValue(root, "langfuse.trace.metadata.project_folder"),
+    "work",
+  );
+  assert.equal(
+    attrValue(tool, "langfuse.observation.metadata.project_path"),
+    "/tmp/work",
+  );
+  assert.equal(
+    attrValue(tool, "langfuse.observation.metadata.project_name"),
+    "work",
+  );
+  assert.equal(
+    attrValue(tool, "langfuse.observation.metadata.project_folder"),
+    "work",
+  );
 });

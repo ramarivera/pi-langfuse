@@ -1,6 +1,6 @@
 {
   "name": "@ramarivera/pi-langfuse",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Pi extension that exports model usage and tool activity to Langfuse via OpenTelemetry",
   "type": "module",
   "license": "MIT",
