@@ -13,7 +13,7 @@ Override with `PI_LANGFUSE_OTLP_ENDPOINT` when testing against another collector
 ## Install
 
 ```sh
-pi install npm:@ramarivera/pi-langfuse@0.1.0
+pi install npm:@ramarivera/pi-langfuse@0.1.1
 ```
 
 ## Local Development
