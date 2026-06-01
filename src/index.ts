@@ -4,6 +4,7 @@ export {
   buildOtlpTracePayload,
   createExtension,
   extensionInfo,
+  type Span,
 } from "./extension.ts";
 
 export default createExtension();
